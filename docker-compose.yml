@@ -1,0 +1,68 @@
+# Golden Time: the whole stack in Docker.
+#
+#   docker compose up -d --build     # db + migrations + app on http://localhost:3000
+#   docker compose run --rm migrate npm run db:seed   # optional: test users and sample data
+#
+# For local development with hot reload, start only the database
+# (`docker compose up -d --wait db`) and run `npm run dev` on your machine.
+#
+# Values like AUTH_SECRET are read from .env next to this file.
+
+x-database-url: &database-url postgres://golden:golden@db:5432/golden_time
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: golden-time-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: golden
+      POSTGRES_PASSWORD: golden
+      POSTGRES_DB: golden_time
+      TZ: UTC
+    ports:
+      - "5433:5432"   # 5433 on the host avoids clashing with a local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U golden -d golden_time"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-off job: applies migrations, then exits. The app starts only after it succeeds.
+  # Also used to seed: docker compose run --rm migrate npm run db:seed
+  migrate:
+    build:
+      context: .
+      target: builder
+    image: golden-time-tools
+    command: ["npx", "drizzle-kit", "migrate"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    image: golden-time-app
+    container_name: golden-time-app
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (.\dev.ps1 setup creates one)}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

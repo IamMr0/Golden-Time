@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local env (example is committed)
+!.env.example
+
+# playwright
+/test-results/
+/playwright-report/
+
+# local env (example is committed)
+!.env.example
+
+# playwright
+/test-results/
+/playwright-report/

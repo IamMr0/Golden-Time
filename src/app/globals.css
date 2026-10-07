@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* Dark mode follows [data-theme="dark"] on <html>, set before paint by an inline script. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Soft palette: warm cream and charcoal instead of pure white and black, with
+ * one gold accent for highlights (Best results, stamps, clean wakes).
+ * Text contrast stays above WCAG AAA (ink ≈ 12:1, muted ≥ 4.9:1).
+ */
+:root {
+  --paper: #f2ede3;
+  --surface: #faf7f1;
+  --ink: #2e2c35;
+  --ink-inverse: #faf7f1;
+  --muted: #68646f;
+  --gray-1: #e6e0d4;
+  --gray-2: #c9c1b2;
+  --accent: #e8c36a;
+  --accent-ink: #2e2c35;
+  --shadow: #4a4752;
+  --line: #2e2c35;
+  color-scheme: light;
+}
+
+/* Night: deep blue-grey with warm off-white text and muted slate shadows, so nothing glows. */
+[data-theme="dark"] {
+  --paper: #15171e;
+  --surface: #1e212a;
+  --ink: #d9d4c9;
+  --ink-inverse: #1a1c23;
+  --muted: #9c988f;
+  --gray-1: #282c36;
+  --gray-2: #3e4350;
+  --accent: #d4ae5c;
+  --accent-ink: #1a1c23;
+  --shadow: #4c5160;
+  /* Borders dimmer than text at night (still 4.7:1 against the page). */
+  --line: #8e8a82;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-muted: var(--muted);
+  --color-gray-1: var(--gray-1);
+  --color-gray-2: var(--gray-2);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-accent-ink: var(--accent-ink);
+  --shadow-brutal: 6px 6px 0 var(--shadow);
+  --shadow-brutal-lg: 8px 8px 0 var(--shadow);
+  --shadow-brutal-sm: 3px 3px 0 var(--shadow);
+  --shadow-brutal-xs: 2px 2px 0 var(--shadow);
+  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+  --font-sans: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --radius-none: 0;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-display);
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--ink-inverse);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  /* Page container shared by navbar, main and footer: fills the screen up to 1440px. */
+  .shell {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (width >= 40rem) {
+    .shell {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Interactive block: hard shadow that lifts on hover and presses on click. */
+  .brutal-press {
+    box-shadow: var(--shadow-brutal-sm);
+    transition:
+      transform 100ms steps(2),
+      box-shadow 100ms steps(2);
+  }
+  .brutal-press:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--shadow);
+  }
+  .brutal-press:not(:disabled):active {
+    transform: translate(3px, 3px);
+    box-shadow: var(--shadow-brutal-xs);
+  }
+
+  .brutal-press-lg {
+    box-shadow: var(--shadow-brutal);
+    transition:
+      transform 100ms steps(2),
+      box-shadow 100ms steps(2);
+  }
+  .brutal-press-lg:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-brutal-lg);
+  }
+  .brutal-press-lg:not(:disabled):active {
+    transform: translate(4px, 4px);
+    box-shadow: var(--shadow-brutal-xs);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Learn page prose, styled from the design tokens. */
+  .prose-brutal {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .prose-brutal h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 2.25rem 0 0.75rem;
+    letter-spacing: -0.01em;
+  }
+  .prose-brutal h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 1.75rem 0 0.5rem;
+  }
+  .prose-brutal p,
+  .prose-brutal ul,
+  .prose-brutal ol,
+  .prose-brutal table,
+  .prose-brutal blockquote {
+    margin: 0 0 1rem;
+  }
+  .prose-brutal ul {
+    list-style: square;
+    padding-left: 1.5rem;
+  }
+  .prose-brutal ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .prose-brutal li {
+    margin: 0.25rem 0;
+  }
+  .prose-brutal strong {
+    font-weight: 700;
+  }
+  .prose-brutal a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .prose-brutal code {
+    font-family: var(--font-mono);
+    background: var(--gray-1);
+    padding: 0 0.3em;
+  }
+  .prose-brutal blockquote {
+    border-left: 6px solid var(--line);
+    padding: 0.5rem 1rem;
+    background: var(--surface);
+    font-weight: 500;
+  }
+  .prose-brutal table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 3px solid var(--line);
+    background: var(--surface);
+    font-size: 0.95rem;
+  }
+  .prose-brutal th,
+  .prose-brutal td {
+    border: 2px solid var(--line);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  .prose-brutal th {
+    background: var(--ink);
+    color: var(--ink-inverse);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+  }
+  .prose-brutal td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .brutal-press:hover,
+  .brutal-press:active,
+  .brutal-press-lg:hover,
+  .brutal-press-lg:active {
+    transform: none !important;
+  }
+}

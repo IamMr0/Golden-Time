@@ -1,0 +1,27 @@
+# Installed and built inside the image
+node_modules
+.next
+out
+build
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets come from compose environment, never baked into the image
+.env
+.env.*
+!.env.example
+
+# Not needed to build or run the app
+.git
+.gitignore
+.vscode
+.idea
+docs
+test-results
+playwright-report
+coverage
+dev.ps1
+Dockerfile
+.dockerignore
+docker-compose.yml
+*.log
